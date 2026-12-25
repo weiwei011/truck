@@ -9,6 +9,7 @@
 <meta property="og:url" content="https://weiwei011.github.io/truck/"><meta property="og:image" content="https://weiwei011.github.io/truck/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#14191b"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230d5b3a%22/%3E%3Cpath%20d%3D%22M4%209h14v12H4zM19%2013h5l4%204v4h-9z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%223%22%20fill%3D%22%23ffc917%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%223%22%20fill%3D%22%23ffc917%22/%3E%3C/svg%3E">
 <script>window.PACK=1</script>
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="聯結車送貨中">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
@@ -20,6 +21,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;container-type:size;transform-origin:0 0;--st:var(--a);--sr:var(--b);--sb:var(--c);--sl:var(--d)}
 #app.rot{--sl:var(--a);--st:var(--b);--sr:var(--c);--sb:var(--d)}
+#app.iab{--sb:calc(var(--c) + 22px)}
+#app.iab.rot{--sl:calc(var(--a) + 14px);--sr:calc(var(--c) + 34px);--sb:var(--d)}
+#gate{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:24px 20px calc(28px + env(safe-area-inset-bottom,0px));color:#fff;background:#14191b url(cover.jpg) center 14vh/100% auto no-repeat}
+#gate h1{margin:0;font-weight:900;font-size:30px;line-height:1.2}
+#gate p{margin:0 0 6px;font-size:16px;line-height:1.6;color:#dfe5e2}#gate p b{color:#fff}
+#gate a,#gate button{display:grid;place-items:center;min-height:56px;border-radius:12px;font-weight:900;font-size:18px;text-decoration:none;color:var(--ink);background:var(--yel)}
+#gate #gStay{min-height:48px;font-size:15px;color:#fff;background:#ffffff24}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -27,6 +35,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <style>#app::before{content:'';position:absolute;inset:0;background:#14191b url(cover.jpg) center/cover;filter:brightness(.55)}#app.go::before{display:none}#app:not(.go) #gl{visibility:hidden}</style>
 </head>
 <body>
+<div id="gate" hidden><h1>要全螢幕玩嗎？</h1><p id="gT"></p><a id="gGo">用瀏覽器全螢幕玩</a><button id="gStay">不用，就在這裡玩</button></div>
 <div id="app">
 <canvas id="gl" aria-label="3D 遊戲畫面"></canvas>
 
@@ -151,6 +160,15 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div id="lost" hidden><p>手機把畫面收回了，正在恢復</p><button id="lostB" hidden>重新載入</button></div>
 </div>
 
+<script>
+/* 從 Threads、IG、LINE 等 App 點進來時,上下會被 App 的工具列佔住,先請玩家改用瀏覽器開;選好之前不下載素材 */
+(()=>{const u=navigator.userAgent,$=i=>document.getElementById(i);if(!/Barcelona|Instagram|FBAN|FBAV|FB_IAB|\bLine\/|BytedanceWebview|musical_ly/i.test(u))return;
+document.getElementById('app').classList.add('iab');const an=/Android/i.test(u);$('gate').hidden=false;
+const hint='點畫面角落的 <b>⋯</b>，選「在瀏覽器開啟」，就不會被上下兩條工具列擋住。';
+if(an){$('gT').innerHTML='改用瀏覽器開，遊戲會佔滿整個螢幕，也不會誤按到上下的按鈕。';$('gGo').href='intent://'+location.host+location.pathname+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';$('gGo').onclick=()=>setTimeout(()=>{if(!document.hidden)$('gT').innerHTML='沒有跳出去的話：'+hint},1800)}
+else{$('gT').innerHTML=hint;$('gGo').hidden=true}
+window.GATE=new Promise(r=>$('gStay').onclick=()=>{$('gate').hidden=true;r()})})();
+</script>
 <script>
 /* 載入失敗時告訴玩家怎麼辦,不要一直停在載入畫面 */
 window.addEventListener('error',e=>{if(window.__t&&window.__t.ready||!e.message)return;const l=document.getElementById('load');if(!l||l.dataset.f)return;l.dataset.f=1;let g=0;try{const c=document.createElement('canvas');g=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(x){}
@@ -1039,7 +1057,10 @@ const drawMap=()=>drawMapOn(mg,208,208,.62,104,146);function drawMapOn(g,W,H,s,c
 function menu(){G.on=false;$('hud').hidden=true;$('end').hidden=true;$('menu').hidden=false;$('orders').hidden=$('opts').hidden=false;$('load').hidden=true;$('orders').innerHTML=ORDERS.map((o,i)=>`<button data-o="${i}"><b>${o.name}</b><i>${o.km?o.km+' 公里':''}</i><span>${o.tag}</span><em>${BEST[i]?`最佳 違規 ${+BEST[i].v||0}，偏差 ${+BEST[i].d||0} 公分`:o.lv}</em></button>`).join('');opts()}
 const opts=()=>{$('oAs').textContent='倒車：'+(OPT.as?'輔助':'真實');$('oVo').textContent='語音：'+(OPT.vo?'開':'關');$('oQu').textContent='畫質：'+(OPT.qu?'高':'省電');store('truck-opt',OPT)};
 $('oAs').onclick=()=>{OPT.as=1-OPT.as;opts()};$('oVo').onclick=()=>{OPT.vo=1-OPT.vo;voiceOn=!!OPT.vo;opts()};$('oQu').onclick=()=>{OPT.qu=1-OPT.qu;opts();quality();setSky(G.sky)};
-$('oFs').onclick=()=>{const d=document,e=d.documentElement;try{if(d.fullscreenElement)d.exitFullscreen();else if(e.requestFullscreen)e.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}),()=>$('oFs').textContent='無法全螢幕');else $('oFs').textContent='無法全螢幕'}catch(x){}};
+const fsOn=()=>document.fullscreenElement||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches,full=async()=>{const e=document.documentElement;if(!e.requestFullscreen)return false;try{await e.requestFullscreen({navigationUI:'hide'})}catch(x){return false}try{await screen.orientation.lock('landscape')}catch(x){}return true};
+const autoFull=()=>{if(!fsOn()&&matchMedia('(pointer:coarse)').matches)full()};
+$('oFs').onclick=async()=>{if(document.fullscreenElement)return document.exitFullscreen();if(!await full())$('oFs').textContent=/iPhone/.test(navigator.userAgent)?'分享 → 加入主畫面':'請改用瀏覽器開'};document.addEventListener('fullscreenchange',()=>$('oFs').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕');
+$('hud').addEventListener('touchmove',e=>e.cancelable&&e.preventDefault(),{passive:false});$('gl').addEventListener('touchmove',e=>e.cancelable&&e.preventDefault(),{passive:false});
 let sel=0,shareT='';
 function start(i){sel=i;audioInit();setup(i);G.on=true;$('menu').hidden=$('end').hidden=true;$('hud').hidden=false;$('dock').hidden=true;hudBl();drawRoute();say(`${ORDERS[i].name}，全程 ${(G.dst/1000).toFixed(1)} 公里`,1)}
 function finish(){G.on=false;G.gas=0;brkOff();sfx.horn(0);sfx.hiss(.4);const o=G.ord,r=dockState(),cmN=Math.round(Math.abs(r.lat)*100),tm=`${G.t/60|0} 分 ${String(Math.floor(G.t%60)).padStart(2,'0')} 秒`,km=(G.dst/1000).toFixed(1),row=(a,b,k='')=>`<dt class="${k}">${a}</dt><dd class="${k}">${b}</dd>`;
@@ -1048,7 +1069,7 @@ function finish(){G.on=false;G.gas=0;brkOff();sfx.horn(0);sfx.hiss(.4);const o=G
 let helpGo=null;const help=f=>{helpGo=f||null;$('helpB').textContent=f?'知道了，出發':'知道了';$('help').hidden=false};$('oHe').onclick=()=>help();$('helpB').onclick=()=>{$('help').hidden=true;store('truck-help',1);const f=helpGo;helpGo=null;if(f)f()};
 const URLP=/claude/.test(location.hostname)||!/^https/.test(location.protocol)?'':location.href.split(/[?#]/)[0];
 $('share').onclick=()=>{const u='https://www.threads.com/intent/post?text='+encodeURIComponent(shareT+(URLP?'換你來開！':''))+(URLP?'&url='+encodeURIComponent(URLP):'');if(!window.open(u,'_blank'))$('copy').click()};
-$('orders').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.o;if(store('truck-help'))start(i);else help(()=>start(i))};$('next').onclick=()=>start(Math.min(ORDERS.length-1,sel+1));$('again').onclick=()=>start(sel);$('quit').onclick=$('home').onclick=()=>{sfx.horn(0);setup(0);menu()};
+$('orders').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.o;autoFull();if(store('truck-help'))start(i);else help(()=>start(i))};$('next').onclick=()=>{autoFull();start(Math.min(ORDERS.length-1,sel+1))};$('again').onclick=()=>{autoFull();start(sel)};$('quit').onclick=$('home').onclick=()=>{sfx.horn(0);setup(0);menu()};
 $('copy').onclick=()=>{const no=()=>$('copy').textContent='無法複製';try{navigator.clipboard.writeText(shareT+(URLP?'\n'+URLP:'')).then(()=>$('copy').textContent='已複製',no)}catch(e){no()}};
 const hold=(id,f1,f0)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}f1();b.classList.add('on')});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>{f0();b.classList.remove('on')});b.addEventListener('contextmenu',e=>e.preventDefault())};
 hold('gas',()=>G.gas=1,()=>G.gas=0);// 煞車踏板:點一下是輕煞,按久慢慢加重;手指往上滑是踩更深、往下滑是放輕
@@ -1101,7 +1122,7 @@ function loop(t){if(window.__hold)return;requestAnimationFrame(loop);const raw=(
 
 /* ── 建造世界(分段做,畫面不會卡死) ── */
 const nap=()=>new Promise(r=>setTimeout(r,0));
-async function build(){const bar=$('load').lastElementChild,st=async p=>{bar.style.width=p+'%';await nap()};if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1200))]);
+async function build(){if(window.GATE)await window.GATE;const bar=$('load').lastElementChild,st=async p=>{bar.style.width=p+'%';await nap()};if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1200))]);
   size();$('load').firstElementChild.textContent='下載街景與車輛素材（約 11 MB，第一次要等一下）';await loadAssets(p=>bar.style.width=p*45+'%');$('load').firstElementChild.textContent='正在蓋街道';for(const n of['road','road_n','pave','grass','conc','metal','cont','shop','shopl'])TX[n]=await texA(n+'.jpg',true,n!='road_n');TX.shopL=TX.shopl;TX.tree=await texA('tree.webp',false);TX.bush=await texA('bush.webp');TX.forest=await texA('forest.jpg');for(const n of['day','rain','dusk']){const t=TX['sky_'+n]=await texA('sky_'+n+'.jpg',false,false);t.wrapS=T.RepeatWrapping;t.generateMipmaps=false;t.minFilter=T.LinearFilter}for(let i=0;i<5;i++)FC['F'+i]={map:await texA(`f${i}.jpg`),emissiveMap:await texA(`f${i}l.jpg`)};await st(50);signals();materials();viaduct();buildRoads();await st(56);yards();await st(60);let i=0;for(const e of EDGE){const z=ZN[e.key].split(',');zone(e,-1,z[0]);zone(e,1,z[1]);if(++i%3==0)await st(60+i/EDGE.length*18)}furniture();viaductG();await st(79);hills=backdrop(scene);const ks=Object.keys(chunks);let tr=0;for(let j=0;j<ks.length;j++){const c=chunks[ks[j]];if(c.i.length){const m=new T.Mesh(geo(c),M[c.m]);m.receiveShadow=true;m.castShadow=!['road','pave','mark','decal','decalP','grass','grassM','water','neon','sign','names','big','cage','tuft','glassw'].includes(c.m);if(M[c.m].dm)m.customDepthMaterial=M[c.m].dm;m.matrixAutoUpdate=false;scene.add(m);m.geometry.computeBoundingSphere();CHK.push({m,x:m.geometry.boundingSphere.center.x,z:m.geometry.boundingSphere.center.z,r:m.geometry.boundingSphere.radius});tr+=c.i.length/3}delete chunks[ks[j]];if(j%60==0)await st(79+j/ks.length*11)}
   {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(LINES,3));const l=new T.LineSegments(g,new T.LineBasicMaterial({color:0x16181a}));l.frustumCulled=false;scene.add(l)}
   await st(91);await models();await st(97);quality();for(let k=ORDERS.length-1;k>=0;k--){setup(k);ORDERS[k].km=(G.dst/1000).toFixed(1)}menu();window.__t.tris=tr;window.__t.ready=1;$('app').classList.add('go');requestAnimationFrame(loop);if(loadHD)window.__hd=loadHD().then(()=>window.__t.hd=1).catch(e=>console.warn('高精度車輛',e))}
